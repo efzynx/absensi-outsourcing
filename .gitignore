@@ -11,3 +11,5 @@ coverage/
 *.db
 *.db-wal
 *.db-shm
+logs/*
+!logs/.gitkeep

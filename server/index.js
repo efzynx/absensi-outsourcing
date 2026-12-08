@@ -96,6 +96,19 @@ app.get('/api/time', (req, res) => {
   res.json({ now: new Date().toISOString(), ...jakartaNow() });
 });
 
+app.get('/api/health', (req, res) => {
+  try {
+    db.prepare('SELECT 1 AS ok').get();
+    res.json({
+      status: 'ok',
+      uptimeSeconds: Math.round(process.uptime()),
+      ...jakartaNow(),
+    });
+  } catch {
+    res.status(503).json({ status: 'error', message: 'Database tidak dapat diakses.' });
+  }
+});
+
 app.get('/api/meta', (req, res) => {
   const sites = db
     .prepare(
@@ -289,6 +302,34 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: { code: 'INTERNAL_ERROR', message: 'Terjadi kesalahan pada server.' } });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Presensi OS API berjalan di http://localhost:${PORT}`);
+  // PM2 (wait_ready) menunggu sinyal ini sebelum menandai proses online.
+  if (process.send) process.send('ready');
 });
+
+let shuttingDown = false;
+function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal} diterima, menutup server.`);
+
+  const forceExit = setTimeout(() => process.exit(1), 8000);
+  forceExit.unref();
+
+  server.close(() => {
+    try {
+      db.close();
+    } catch {
+      // abaikan, proses tetap keluar
+    }
+    clearTimeout(forceExit);
+    process.exit(0);
+  });
+
+  if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections();
+}
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => shutdown(signal));
+}

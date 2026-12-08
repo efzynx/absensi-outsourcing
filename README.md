@@ -28,6 +28,38 @@ npm run reset && npm run dev
 
 Butuh Node.js 22.5+ (diuji pada Node 22.23). SQLite memakai modul bawaan `node:sqlite`, jadi tidak ada dependensi native yang perlu dikompilasi.
 
+## Menjalankan dengan PM2
+
+PM2 menjalankan hasil build, jadi build dulu:
+
+```bash
+npm ci
+npm run build
+npm i -g pm2            # sekali per mesin
+pm2 start ecosystem.config.cjs
+```
+
+Perintah harian:
+
+```bash
+npm run pm2:status      # cek status
+npm run pm2:logs        # 80 baris log terakhir
+npm run pm2:restart     # jalankan setelah rebuild
+npm run pm2:stop        # hentikan sementara
+npm run pm2:delete      # hapus dari daftar PM2
+```
+
+Agar hidup lagi setelah reboot:
+
+```bash
+pm2 save
+pm2 startup             # jalankan perintah yang dicetak PM2
+```
+
+Satu instance saja karena SQLite hanya punya satu penulis. `PORT` dan `NODE_ENV` diatur di `ecosystem.config.cjs`, log ada di `logs/`. Server mengirim sinyal `ready` saat siap (dipakai `wait_ready`) dan menutup server + database dengan rapi saat `SIGINT`/`SIGTERM`.
+
+Health check: `curl localhost:3001/api/health`.
+
 ## Fitur
 
 | Kebutuhan | Implementasi |
@@ -59,6 +91,7 @@ Status pada rekap: **Hadir** (absen lengkap), **Terlambat** (masuk lebih dari 10
 - **API:**
 
 ```text
+GET  /api/health
 GET  /api/meta
 GET  /api/employees
 GET  /api/attendance/today?employeeId=OS-2401
@@ -70,10 +103,12 @@ POST /api/attendance/check-out  { "employeeId": "OS-2401" }
 ## Struktur
 
 ```text
-server/          Express API, skema SQLite, seed, reset
-src/views/       Halaman Absen, Riwayat, Karyawan
-src/components/  Ikon SVG, toast, tombol i + popover catatan
-src/lib/format.ts  Format tanggal/jam WIB
+server/               Express API, skema SQLite, seed, reset
+src/views/            Halaman Absen, Riwayat, Karyawan
+src/components/       Ikon SVG, toast, tombol i + popover catatan
+src/lib/format.ts     Format tanggal/jam WIB
+ecosystem.config.cjs  Konfigurasi PM2
+logs/                 Log proses PM2 (tidak masuk repo)
 ```
 
 ## Catatan pengujian
