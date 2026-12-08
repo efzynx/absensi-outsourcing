@@ -29,7 +29,6 @@ module.exports = {
       error_file: './logs/error.log',
       env: {
         NODE_ENV: 'production',
-        PORT: 3001,
         NODE_OPTIONS: '--disable-warning=ExperimentalWarning',
       },
     },

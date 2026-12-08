@@ -4,11 +4,24 @@ Aplikasi absensi sederhana untuk karyawan outsourcing (OS). Karyawan terdaftar p
 
 Dibuat untuk tugas praktik rekrutmen. Data karyawan bersifat fiktif.
 
+## Konfigurasi
+
+```bash
+cp .env.example .env
+```
+
+| Variabel | Default | Fungsi |
+| --- | --- | --- |
+| `PORT` | `3001` | Port HTTP API sekaligus halaman produksi. Proxy Vite ikut menyesuaikan. |
+| `DATA_DIR` | `./data` | Folder file SQLite. |
+
+Nilai dari shell menang atas `.env`, dan `.env` menang atas default. Setelah mengubah `PORT`, jalankan ulang server; kalau `npm run dev` sedang hidup, hentikan dan mulai lagi.
+
 ## Menjalankan
 
 ```bash
 npm install
-npm run dev          # API :3001 + Vite :5173
+npm run dev          # API memakai PORT dari .env, Vite di :5173
 ```
 
 Buka <http://localhost:5173>.
@@ -17,7 +30,7 @@ Mode produksi (satu port, frontend + API):
 
 ```bash
 npm run build
-npm start            # http://localhost:3001
+npm start            # http://localhost:3001, atau PORT yang diisi di .env
 ```
 
 Reset data (2 site, 8 karyawan, riwayat demo 2 hari):
@@ -56,9 +69,9 @@ pm2 save
 pm2 startup             # jalankan perintah yang dicetak PM2
 ```
 
-Satu instance saja karena SQLite hanya punya satu penulis. `PORT` dan `NODE_ENV` diatur di `ecosystem.config.cjs`, log ada di `logs/`. Server mengirim sinyal `ready` saat siap (dipakai `wait_ready`) dan menutup server + database dengan rapi saat `SIGINT`/`SIGTERM`.
+Satu instance saja karena SQLite hanya punya satu penulis. `NODE_ENV` diatur di `ecosystem.config.cjs`; **port dibaca dari `.env`**, jadi ubah `PORT` di sana lalu `npm run pm2:restart`. Log ada di `logs/`. Server mengirim sinyal `ready` saat siap (dipakai `wait_ready`) dan menutup server + database dengan rapi saat `SIGINT`/`SIGTERM`.
 
-Health check: `curl localhost:3001/api/health`.
+Health check: `curl localhost:3001/api/health` (sesuaikan dengan `PORT`).
 
 ## Fitur
 
@@ -108,6 +121,7 @@ src/views/            Halaman Absen, Riwayat, Karyawan
 src/components/       Ikon SVG, toast, tombol i + popover catatan
 src/lib/format.ts     Format tanggal/jam WIB
 ecosystem.config.cjs  Konfigurasi PM2
+.env.example          Contoh konfigurasi port dan folder data
 logs/                 Log proses PM2 (tidak masuk repo)
 ```
 

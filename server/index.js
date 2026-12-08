@@ -1,3 +1,4 @@
+import './env.js';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -6,7 +7,13 @@ import { db, seedIfEmpty, jakartaDate } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-const PORT = Number(process.env.PORT || 3001);
+
+const rawPort = process.env.PORT ?? '3001';
+const PORT = Number(rawPort);
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  console.error(`PORT tidak valid: "${rawPort}". Isi dengan angka 1-65535 di .env.`);
+  process.exit(1);
+}
 
 seedIfEmpty();
 
