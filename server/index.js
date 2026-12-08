@@ -277,7 +277,7 @@ app.post('/api/attendance/check-out', (req, res) => {
 const distDir = path.join(__dirname, '..', 'dist');
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir, { index: false, maxAge: '1h' }));
-  app.get(/^(?!\/api).*/, (req, res) => res.sendFile(path.join(distDir, 'index.html')));
+  app.get(/^(?!\/api).*/, (req, res) => res.sendFile('index.html', { root: distDir }));
 }
 
 app.use('/api', (req, res) => {
